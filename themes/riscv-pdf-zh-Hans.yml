@@ -1,0 +1,106 @@
+---
+# Simplified Chinese (zh-Hans) overlay theme for RISC-V documentation PDF builds.
+# Extends upstream riscv-pdf.yml without modifying it so upstream updates merge cleanly.
+#
+# Font strategy:
+#   - Preserves all upstream Latin fonts:
+#       body          = Petrona (Light / Medium / LightItalic / MediumItalic / Thin)
+#       headings      = Montserrat (Regular / Medium / Italic / MediumItalic / Light)
+#       code          = cmunbtl / cmunbto
+#       JetBrainsMono = JetBrainsMono (Regular / Bold / Italic / BoldItalic)
+#   - Routes CJK glyphs per-family via pdf-extensions/per_family_fallback.rb to
+#     Noto CJK SC static TrueType fonts (OFL-1.1):
+#       body          -> NotoSerifCJKsc     (Light / Medium / ExtraLight)
+#       headings      -> NotoSansCJKsc      (Regular / Medium / Light)
+#       code / JBMono -> NotoSansMonoCJKsc  (Regular / Bold)
+#   - Upstream fallbacks (M+ 1p Fallback, Noto Sans, Noto Emoji, M+ 1p Fallback Extra)
+#     remain intact after Noto CJK SC for U+000A line-height and special symbols.
+
+extends: riscv-pdf.yml
+
+font:
+  catalog:
+    merge: true
+    # Body Chinese fallback (matches Petrona-Light / Petrona-Medium / Petrona-Thin)
+    NotoSerifCJKsc:
+      normal: NotoSerifCJKsc-Light.ttf
+      bold: NotoSerifCJKsc-Medium.ttf
+      italic: NotoSerifCJKsc-Light.ttf
+      bold_italic: NotoSerifCJKsc-Medium.ttf
+      header_thin: NotoSerifCJKsc-ExtraLight.ttf
+    # Headings Chinese fallback (matches Montserrat-Regular / Montserrat-Medium / Montserrat-Light)
+    NotoSansCJKsc:
+      normal: NotoSansCJKsc-Regular.ttf
+      bold: NotoSansCJKsc-Medium.ttf
+      italic: NotoSansCJKsc-Regular.ttf
+      bold_italic: NotoSansCJKsc-Medium.ttf
+      light: NotoSansCJKsc-Light.ttf
+    # Dedicated single-weight aliases so Prawn's Arranger (which only preserves :bold/:italic)
+    # renders exact Light / ExtraLight weights for custom styles like :light and :header_thin
+    NotoSansCJKscLight:
+      normal: NotoSansCJKsc-Light.ttf
+      bold: NotoSansCJKsc-Medium.ttf
+      italic: NotoSansCJKsc-Light.ttf
+      bold_italic: NotoSansCJKsc-Medium.ttf
+    NotoSerifCJKscThin:
+      normal: NotoSerifCJKsc-ExtraLight.ttf
+      bold: NotoSerifCJKsc-Medium.ttf
+      italic: NotoSerifCJKsc-ExtraLight.ttf
+      bold_italic: NotoSerifCJKsc-Medium.ttf
+    # Code / JetBrainsMono Chinese fallback
+    NotoSansMonoCJKsc:
+      normal: NotoSansMonoCJKsc-Regular.ttf
+      bold: NotoSansMonoCJKsc-Bold.ttf
+      italic: NotoSansMonoCJKsc-Regular.ttf
+      bold_italic: NotoSansMonoCJKsc-Bold.ttf
+  fallbacks:
+    - NotoSerifCJKsc
+    - M+ 1p Fallback
+    - Noto Sans
+    - Noto Emoji
+    - M+ 1p Fallback Extra
+
+# CJK typography adjustments (preserving upstream color palette, margins, header/footer, and rhythm).
+# Upstream riscv-pdf.yml ties vertical_rhythm, horizontal_rhythm, header/footer height & padding
+# to $base_line_height_length (12), so we pin those back to 12 while giving Chinese prose 15pt
+# (~1.36x) line height and table cells a compact 1.2x line height.
+base:
+  align: left
+  line_height_length: 15
+
+vertical_rhythm: 12
+horizontal_rhythm: 12
+vertical_spacing: 12
+
+header:
+  height: 31.2
+  padding: [12, 1, 0.5, 1]
+  recto:
+    right:
+      content: '{section-or-chapter-title} | 第 {page-number} 页'
+  verso:
+    left:
+      content: '{section-or-chapter-title} | 第 {page-number} 页'
+
+footer:
+  height: 31.2
+  padding: [12, 1, 0.5, 1]
+
+table:
+  cell:
+    line_height: 1.2
+
+code:
+  line_height: 1.3
+
+caption:
+  font_style: normal
+
+abstract:
+  font_style: normal
+
+sidebar:
+  font_style: normal
+
+admonition:
+  font_style: normal
